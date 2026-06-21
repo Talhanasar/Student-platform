@@ -1,0 +1,52 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+  engineType = "library"
+}
+
+model University {
+  id          String       @id @default(uuid())
+  name        String
+  country     String
+  city        String
+  description String?
+  website     String?
+  created_at  DateTime     @default(now())
+  updated_at  DateTime     @updatedAt
+  prepCourses PrepCourse[]
+}
+
+model PrepCourse {
+  id           String     @id @default(uuid())
+  name         String
+  description  String?
+  universityId String
+  university   University @relation(fields: [universityId], references: [id])
+  modules      Module[]
+  created_at   DateTime   @default(now())
+  updated_at   DateTime   @updatedAt
+}
+
+model Module {
+  id           String     @id @default(uuid())
+  title        String
+  content      String     @db.Text
+  prepCourseId String
+  prepCourse   PrepCourse @relation(fields: [prepCourseId], references: [id])
+  order        Int
+  created_at   DateTime   @default(now())
+}
+
+model UpdateFeed {
+  id         String   @id @default(uuid())
+  title      String
+  summary    String
+  link       String
+  source     String
+  publishedAt DateTime
+  created_at DateTime @default(now())
+}
